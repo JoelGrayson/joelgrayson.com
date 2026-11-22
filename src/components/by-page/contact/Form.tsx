@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { usePlausible } from "next-plausible";
 import Loader from '@/components/global/Loader';
 import Link from 'next/link';
@@ -8,6 +8,7 @@ export default function Form() {
     const [state, setState]=useState<'not_submitted' | 'loading' | 'submitted'>('not_submitted');
     const plausible=usePlausible();
     const previousPage=useSearchParams()?.get('referrer');
+    const startedAt=useRef(Date.now());
     
     return <>
         <style jsx>{`
@@ -60,7 +61,9 @@ export default function Form() {
                         className='mx-8 resize-none mb-[-5px] w-full'
                     />
                     <br />
-                    {/* Captcha? */}
+                    {/* Honeypot: hidden from humans, bots fill it in */}
+                    <input type='text' name='website' tabIndex={-1} autoComplete='off' aria-hidden='true'
+                        style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }} />
                     <input className='w-fit mb-6 button dark:text-black' type='submit' value='Send' />
                 </form>
                 : state==='loading'
@@ -80,6 +83,8 @@ export default function Form() {
             name: e.target[0].value,
             email: e.target[1].value,
             message: e.target[2].value,
+            website: e.target.website.value,
+            startedAt: startedAt.current,
             previousPage
         };
 
