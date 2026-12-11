@@ -3,6 +3,10 @@ import { lastSavedValues, savedValuesWeekAgo } from './saved';
 
 const SOURCE_TIMEOUT_MS = 10_000;
 
+// For the public routes that return live stats. Vercel's edge keeps each response for 5
+// minutes, so a flood of requests causes one real fetch of every source, not thousands.
+export const LIVE_CACHE_HEADERS = { 'Cache-Control': 'public, max-age=0, s-maxage=300' };
+
 // The current value of every stat.
 // A stat that can't be fetched right now (its source is down or slow, or it is pushed in
 // by the laptop scraper) falls back to the last value saved in the Stats table, so one

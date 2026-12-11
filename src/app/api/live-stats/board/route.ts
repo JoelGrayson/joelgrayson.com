@@ -1,4 +1,4 @@
-import { diffStats, getLiveStats, getWeekAgoStats } from '@/data/stats/live';
+import { diffStats, getLiveStats, getWeekAgoStats, LIVE_CACHE_HEADERS } from '@/data/stats/live';
 import type { StatKey } from '@/data/stats/sources';
 
 export const dynamic = 'force-dynamic';
@@ -41,6 +41,6 @@ export async function GET() {
     });
 
     return new Response(lines.join('\n'), {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', ...LIVE_CACHE_HEADERS },
     });
 }
