@@ -7,29 +7,13 @@ import SEBLogo from './SEBLogo';
 import ViolinBow from '@/components/page/headers/parts/ViolinBow';
 import formatNumber from '@/components/global/formatNumber';
 
+// What /api/stats responds with. A stat is missing if it has never been saved.
 export type Stats={
-    id: string;
-    date: string;
-    focusUsers: number;
-    homeworkCheckerUsers: number;
-    buserooSearches: number;
-    shirtocracyOrders: number;
-    journalUsers: number;
-    projectsUsers: number;
-    habitUsers: number;
-    numbersUsers: number;
-    editTimeUsers: number;
-    blogViews: number;
-    buserooUsers: number;
-    shanghaiDictionarySearches: number;
-    driveDownloadLinkGeneratorVisits: number;
-    dropboxDownloadLinkGeneratorVisits: number;
-    boxDownloadLinkGeneratorVisits: number;
-    pageVisits: {
-        id: string;
-        url: string;
-        visits: number;
-    }[];
+    editTimeUsers?: number;
+    homeworkCheckerUsers?: number;
+    focusUsers?: number;
+    buserooSearches?: number;
+    shanghaiDictionarySearches?: number;
 };
 
 export default function Tiles({ stats }: { stats: Stats | null }) {
