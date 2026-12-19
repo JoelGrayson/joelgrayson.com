@@ -14,36 +14,22 @@ export default function Stats() { // ?embedded=1&ignoreCache=1?hideTitle=1
     // eslint-disable-next-line no-unused-vars
     const [cachedDate, setCachedDate]=useState<string | null>(null);
     
+    // What /api/stats responds with. A stat is missing if it has never been saved,
+    // and its diff is null if there is no value from a week ago to compare with.
     const [data, setData]=useState<
         null
         |
         {
-            focusUsers: number;
-            homeworkCheckerUsers: number;
-            buserooSearches: number;
-            shirtocracyOrders: number;
-            journalUsers: number;
-            projectsUsers: number;
-            habitUsers: number;
-            numbersUsers: number;
-            blogViews: number;
-            buserooUsers: number;
-            shanghaiDictionarySearches: number;
-            editTimeUsers: number;
+            focusUsers?: number;
+            homeworkCheckerUsers?: number;
+            buserooSearches?: number;
+            editTimeUsers?: number;
 
             diff: {
-                focusUsers: number;
-                homeworkCheckerUsers: number;
-                buserooSearches: number;
-                shirtocracyOrders: number;
-                journalUsers: number;
-                projectsUsers: number;
-                habitUsers: number;
-                numbersUsers: number;
-                blogViews: number;
-                buserooUsers: number;
-                shanghaiDictionarySearches: number;
-                editTimeUsers: number;
+                focusUsers: number | null;
+                homeworkCheckerUsers: number | null;
+                buserooSearches: number | null;
+                editTimeUsers: number | null;
             };
         }
     >(null);
@@ -109,42 +95,6 @@ export default function Stats() { // ?embedded=1&ignoreCache=1?hideTitle=1
                 <div>Buseroo</div>
                 <div className='text-right'>{data.buserooSearches}<Search/></div>
                 <Diff diff={data?.diff?.buserooSearches} />
-
-                {/* <div>Shirtocracy</div>
-                <div className='text-right'>{data.shirtocracyOrders}<TShirt/></div>
-                <Diff diff={data?.diff?.shirtocracyOrders} /> */}
-
-                { 
-                    T(data.journalUsers) && <>
-                        <div>Journal</div>
-                        <div className='text-right'>{data.journalUsers}<Person/></div>
-                        <Diff diff={data?.diff?.journalUsers} />
-                    </>
-                }
-
-                { 
-                    T(data.projectsUsers) && <>
-                        <div>Projects</div>
-                        <div className='text-right'>{data.projectsUsers}<Person/></div>
-                        <Diff diff={data?.diff?.projectsUsers} />
-                    </>
-                }
-
-                { 
-                    T(data.habitUsers) && <>
-                        <div>Habit</div>
-                        <div className='text-right'>{data.habitUsers}<Person/></div>
-                        <Diff diff={data?.diff?.habitUsers} />
-                    </>
-                }
-
-                { 
-                    T(data.numbersUsers) && <>
-                        <div>Numbers</div>
-                        <div className='text-right'>{data.numbersUsers}<Person/></div>
-                        <Diff diff={data?.diff?.numbersUsers} />
-                    </>
-                }
             </div>
         </>}
 
@@ -158,10 +108,9 @@ export default function Stats() { // ?embedded=1&ignoreCache=1?hideTitle=1
 
 const Person=()=><Image src='/image/stats/person.png' width={23} height={23} alt='users' title='Users' className='inline ml-3' />;
 const Search=()=><Image src='/image/stats/search.png' width={23} height={23} alt='searches' title='Searches' className='inline ml-2' />;
-// const TShirt=()=><Image src='/image/stats/t-shirt.png' width={23} height={23} alt='shirts' title='Shirts' className='inline ml-3' />;
 
-function Diff({ diff }: { diff: number }) {
-    if (diff==0)
+function Diff({ diff }: { diff: number | null | undefined }) {
+    if (!diff) //no change, or nothing from a week ago to compare with
         return <div />;
 
     return <div className={'text-right '+(diff>0 ? 'text-green-800' : 'text-red-800')}>{diff>0 ? `+${diff}` : diff}</div>;
@@ -172,12 +121,4 @@ export function ShowPageUnlessEmbedded({ embedded, children }: { embedded: boole
         return <>{children}</>;
 
     return <Page bottomPadding>{children}</Page>;
-}
-
-function T(val: any) {
-    if (val===-4)
-        return false;
-    if (!val)
-        return false;
-    return true;
 }

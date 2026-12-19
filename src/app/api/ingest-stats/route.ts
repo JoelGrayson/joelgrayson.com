@@ -1,81 +1,40 @@
-// Authenticated write endpoint used by the joelgraysonvm droplet to push
-// scraped Chrome Web Store user counts (and any future stats the cron
-// can't compute on its own) into today's Stats row.
-//
-// Auth: Authorization: Bearer <STATS_INGEST_SECRET>
-// Body: { focusUsers?: number, homeworkCheckerUsers?: number,
-//         editTimeUsers?: number, editTimeRevenue?: number }
-// Result: upserts today's (UTC) Stats row with the provided fields.
-
 import crypto from 'crypto';
 import * as z from 'zod';
-import prisma from '@/data/prisma/client';
+import { saveToday } from '@/data/stats/saved';
+import { PUSHED_KEYS } from '@/data/stats/sources';
 
-export const dynamic='force-dynamic';
+export const dynamic = 'force-dynamic';
 
-const bodySchema=z.object({
-    focusUsers: z.number().int().nonnegative().optional(),
-    homeworkCheckerUsers: z.number().int().nonnegative().optional(),
-    editTimeUsers: z.number().int().nonnegative().optional(),
-    editTimeRevenue: z.number().int().nonnegative().optional(),
-}).strict();
+// Takes the stats this site can't fetch on its own and saves them into today's row of
+// the Stats table. Used by the laptop scraper for Chrome extension user counts.
+//
+// Auth: Authorization: Bearer <STATS_INGEST_SECRET>
+// Body: { "focusUsers": 1753, "homeworkCheckerUsers": 8176 }   (any of PUSHED_KEYS)
 
-function checkAuth(req: Request): boolean {
-    const expected=process.env.STATS_INGEST_SECRET;
-    if (!expected) return false; // refuse to serve if not configured
-
-    const header=req.headers.get('authorization')||'';
-    const provided=header.startsWith('Bearer ') ? header.slice(7) : '';
-    if (provided.length!==expected.length) return false;
-
-    return crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
-}
-
-function startOfTodayUtc(): Date {
-    const now=new Date();
-    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-}
+const count = z.number().int().nonnegative().optional();
+const bodySchema = z.object(Object.fromEntries(PUSHED_KEYS.map(key => [key, count]))).strict();
 
 export async function POST(request: Request) {
-    if (!checkAuth(request))
+    if (!isAuthorized(request))
         return new Response('unauthorized', { status: 401 });
 
-    let raw: unknown;
-    try {
-        raw=await request.json();
-    } catch {
-        return new Response('invalid json', { status: 400 });
-    }
-
-    const parsed=bodySchema.safeParse(raw);
+    const parsed = bodySchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success)
         return Response.json({ error: 'invalid body', issues: parsed.error.issues }, { status: 400 });
+    if (Object.keys(parsed.data).length === 0)
+        return Response.json({ error: 'empty body' }, { status: 400 });
 
-    const data=parsed.data;
-    if (Object.keys(data).length===0)
-        return new Response('empty body', { status: 400 });
+    const row = await saveToday(parsed.data);
+    return Response.json({ ...row, values: parsed.data });
+}
 
-    // Find today's row (capture-stats.js creates one at 00:05 UTC). If it
-    // doesn't exist yet, create one — keeps the endpoint idempotent and
-    // robust to capture-stats failures.
-    const today=startOfTodayUtc();
-    const tomorrow=new Date(today.getTime()+24*60*60*1000);
+function isAuthorized(request: Request) {
+    const expected = process.env.STATS_INGEST_SECRET;
+    if (!expected)
+        return false; // refuse everything until the secret is configured
 
-    const existing=await prisma.stats.findFirst({
-        where: { date: { gte: today, lt: tomorrow } },
-        orderBy: { date: 'desc' },
-        select: { id: true },
-    });
-
-    const row=existing
-        ? await prisma.stats.update({ where: { id: existing.id }, data })
-        : await prisma.stats.create({ data: { ...data, date: new Date() } });
-
-    return Response.json({
-        ok: true,
-        statsId: row.id,
-        date: row.date,
-        updated: Object.keys(data),
-        created: !existing,
-    });
+    const header = request.headers.get('authorization') ?? '';
+    const provided = header.startsWith('Bearer ') ? header.slice(7) : '';
+    return provided.length === expected.length
+        && crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
 }

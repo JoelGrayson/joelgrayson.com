@@ -2,24 +2,11 @@
 
 J_PATH="/Users/joelgrayson/Desktop/Software/joelgrayson.com/joelgrayson.com/joelgrayson.com"
 
-# Edit Time
-open "https://appstoreconnect.apple.com/analytics/app/ltd/6464405876/metrics?chartType=singleaxis&measureKey=totalDownloads&zoomType=day"
-open ~/Downloads
-echo -e "\e]8;;https://appstoreconnect.apple.com/analytics/app/ltd/6464405876/metrics?chartType=singleaxis&measureKey=totalDownloads&zoomType=day\aEdit Time\e]8;;\a:
-Click on three dots and click \"Export as CSV\"
-"
-read -p "Press enter when done or type \"skip\" " response
-if [[ $response != "skip" ]]; then
-    # File will be renamed to edit-time-installs.csv
-    for file in ~/Downloads/edit_time-total_downloads*.csv; do
-        if [[ -f "$file" ]]; then
-            mv "$file" ~/Downloads/edit-time-installs.csv
-        fi
-    done
-    $J_PATH/subroutines/update-edit-time-installs.js
-else
-    echo "Skipped Edit Time"
-fi
+# Optional, for fixing history by hand. Day to day nothing here needs running:
+#   - Edit Time downloads are fetched from Apple by the site (src/data/stats/editTime.ts)
+#   - Focus and Homework Checker users are pushed daily by the laptop scraper (../../joelgraysonvm)
+# This script backfills exact Focus and Homework Checker history into the Stats table from
+# the CSV exports of the Chrome Web Store developer dashboard.
 
 
 # Clear the way for Focus and Homework Checker stats
