@@ -18,7 +18,7 @@ const ROWS: Row[] = [
     { id: 'homeworkchecker',    label: 'HW Checker',         icon: 'person', stat: 'homeworkCheckerUsers' },
     { id: 'focusforgoogledocs', label: 'Focus',              icon: 'person', stat: 'focusUsers' },
     { id: 'buseroo',            label: 'Buseroo',            icon: 'search', stat: 'buserooSearches' },
-    { id: 'shanghaidictionary', label: 'ShanghaiDictionary', icon: 'search', stat: 'shanghaiDictionarySearches', change: false },
+    { id: 'shanghaidictionary', label: 'ShanghaiDictionary', icon: 'search', stat: 'shanghaiDictionarySearches' },
     { id: 'wasian',             label: 'Wasian.io',          icon: 'eye',    stat: 'wasianVisitors' },
 
     // Not on the board yet. These two have stats and only need uncommenting:
@@ -30,7 +30,7 @@ const ROWS: Row[] = [
 // Plain text because it is trivial to parse in C++. One line per row:
 //   id=value,diff,icon,label
 // value = the stat right now, diff = its change over the last 7 days.
-// Either is left empty when unknown or hidden, e.g. "shanghaidictionary=95997,,search,ShanghaiDictionary".
+// Either is left empty when unknown or hidden, e.g. "edittime=11629,,person,Edit Time".
 export async function GET() {
     const [now, weekAgo] = await Promise.all([getLiveStats(), getWeekAgoStats()]);
     const diff = diffStats(now, weekAgo);

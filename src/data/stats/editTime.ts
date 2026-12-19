@@ -19,8 +19,9 @@ const FIRST_YEAR = 2024; // Apple has no sales reports for Edit Time before this
 
 // Only first-time downloads count, so nobody is counted twice. Apple's product types:
 // F1 = first-time download, F3 = redownload (same account, e.g. on a new Mac), F7 = update.
-// Rows of the Stats table saved before December 2026 came from App Store Connect's
-// "Total Downloads" export, which includes redownloads, so they run about 7% higher.
+// Rows of the Stats table from before 2026 originally held App Store Connect's "Total
+// Downloads" (which includes redownloads). They were converted to this count by estimate,
+// because Apple only keeps yearly totals that far back.
 const FIRST_TIME_DOWNLOAD = 'F1';
 
 export default async function getEditTimeDownloads(): Promise<number> {
