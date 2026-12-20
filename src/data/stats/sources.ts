@@ -16,7 +16,7 @@
 
 import { Prisma } from '@prisma/client';
 import prisma from '@/data/prisma/client';
-import getEditTimeDownloads from './editTime';
+import getAppStoreDownloads, { BUSEROO, EDIT_TIME } from './appStore';
 import getPlausibleVisitors from './plausible';
 
 const FETCH_TIMEOUT_MS = 8_000;
@@ -35,7 +35,8 @@ export const SOURCES = {
     homeworkCheckerUsers: {},
 
     // First-time downloads from Apple's sales reports
-    editTimeUsers: { now: getEditTimeDownloads },
+    editTimeUsers: { now: () => getAppStoreDownloads(EDIT_TIME) },
+    buserooDownloads: { now: () => getAppStoreDownloads(BUSEROO) },
 
     // My other sites
     buserooSearches: { now: () => getNumber('https://buseroo.com/api/stats/n-searches') },

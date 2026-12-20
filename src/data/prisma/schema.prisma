@@ -66,6 +66,7 @@ model Stats {
     editTimeUsers                      Int?
     blogViews                          Int?
     buserooUsers                       Int?
+    buserooDownloads                   Int? //first-time App Store downloads (iPhone, iPad, Mac)
     shanghaiDictionarySearches         Int?
     driveDownloadLinkGeneratorVisits   Int?
     dropboxDownloadLinkGeneratorVisits Int?
