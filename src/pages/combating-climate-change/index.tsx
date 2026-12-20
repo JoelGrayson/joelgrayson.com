@@ -168,7 +168,7 @@ Permanent link: https://perma.cc/N7QN-QDK6
                 </Savings>
             </Action>
             <Action title='Stone House Group Internship' {...{showDescription}}>
-                Researched building retrocomissioning for energy efficiency and NYC energy efficiency Local Laws.
+                Researched building retrocommissioning for energy efficiency and NYC energy efficiency Local Laws.
             </Action>
         </Section>
         <Section title='Raising Public Awareness'>

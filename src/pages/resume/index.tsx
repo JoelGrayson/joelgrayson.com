@@ -196,7 +196,7 @@ export default function Resume() {
                             <span className="title with-icon">
                                 <Logo src='/image/home/shanghai-dictionary-logo.png' alt='Shanghai Dictionary logo' />
                                 <Link href="https://shanghaidictionary.com" target="_blank">ShanghaiDictionary.com</Link>
-                            </span>: 35,000+ searches, best online Shanghainese dictionary.
+                            </span>: 35,000 searches, best online Shanghainese dictionary.
                             <span className="date">2023&ndash;26</span>
                         </li>
                         <li>

@@ -18,7 +18,7 @@ export default function IcosahedronNavigation() {
         
         <h3>Solution</h3>
         <div>
-            Nathaniel Thornell and I created three mathematical algorithms to solve the problem. We implemented it in Python to demonstrate that they work, annotating icosahedrons in Blender. See our the document below to learn about the pros and cons of the three solutions.
+            Nathaniel Thornell and I created three mathematical algorithms to solve the problem. We implemented it in Python to demonstrate that they work, annotating icosahedrons in Blender. See our document below to learn about the pros and cons of the three solutions.
         </div>
 
         <div className='flex'>

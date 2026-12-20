@@ -34,7 +34,7 @@ export default function NYCGoverment() {
 
         <h3>Unit 0: Overview</h3>
         <p>This broad overview will help with making connections throughout the course.
-            Take at <Link target='_blank' href='/nyc/nyc-government/NYC Government Structure.pdf'>this overview of NYC&apos;s goverment structure <PDFIcon /></Link> and <Link target='_blank' href="/nyc/nyc-government/NYS Government Structure.pdf">this overview of the state&apos;s government structure <PDFIcon /></Link>. Next, skim over <Link href='/nyc/nyc-government/timeline'>this timeline of NYC <PDFIcon /></Link>.</p>
+            Take at <Link target='_blank' href='/nyc/nyc-government/NYC Government Structure.pdf'>this overview of NYC&apos;s government structure <PDFIcon /></Link> and <Link target='_blank' href="/nyc/nyc-government/NYS Government Structure.pdf">this overview of the state&apos;s government structure <PDFIcon /></Link>. Next, skim over <Link href='/nyc/nyc-government/timeline'>this timeline of NYC <PDFIcon /></Link>.</p>
         <p>NYC&apos;s laws and rules are included in the Charter, Administrative Code, and Rules <Link href="https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview" target="_blank">published here</Link>. The state&apos;s laws are part of the <Link href='https://www.nysenate.gov/legislation/laws/CONSOLIDATED' target='_blank'>Consolidated Laws of New York</Link>.</p>
 
 
@@ -405,7 +405,7 @@ export default function NYCGoverment() {
             <li>
                 Is CB1 what replaced congregations for me since I am an atheist? Perhaps, because we meet regularly as a parochial entity. The definition of &quot;church&quot; can be more flexible for modern context. Mr. Kildahl sees Riverdale as a church because it is one of the sources of his faith.
             </li>
-            <li>Assemblyman Ron Kim said that it is easier to make your opponent&apos;s voters not turn out to vote than it is to excite voters to vote for you. I have noticed this in my council district&apos;s 2023 election. There were 23,212 voters in 2021 for Manhattan Council District 1 but only 12,486 in 2023 (<Link href='https://ballotpedia.org/Christopher_Marte'>source</Link>). This low turnout occurred after attack ads against the incument Councilmember Marte from Susan Lee in the primary and Helen Qiu in the general election were put all over the district: on the buildings, in shops, and in the mail. Turnout went down by about half, likely because these ads made Marte supporters not want to vote.</li>
+            <li>Assemblyman Ron Kim said that it is easier to make your opponent&apos;s voters not turn out to vote than it is to excite voters to vote for you. I have noticed this in my council district&apos;s 2023 election. There were 23,212 voters in 2021 for Manhattan Council District 1 but only 12,486 in 2023 (<Link href='https://ballotpedia.org/Christopher_Marte'>source</Link>). This low turnout occurred after attack ads against the incumbent Councilmember Marte from Susan Lee in the primary and Helen Qiu in the general election were put all over the district: on the buildings, in shops, and in the mail. Turnout went down by about half, likely because these ads made Marte supporters not want to vote.</li>
             <li>Advice for community board members: run things by other members before bringing them into committee if you want to succeed. This way, you can clarify any reasons that they may oppose.</li>
         </ul>
 
