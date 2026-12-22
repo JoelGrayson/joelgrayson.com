@@ -13,8 +13,6 @@ import {
 import {
   ChartConfig,
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
@@ -25,86 +23,123 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Data } from "./loadData";
-// import jdate from "joeldate";
+import type { Point, Series } from "./loadData";
 
-const chartConfig = {
-  users: {
-    label: "Users",
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// A stat's color goes by its position on the board, so it stays the same whichever
+// other stats are shown
+const COLORS = ['#00b894', '#f47230', '#257de0', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+
+const GROUPS = {
+  main: {
+    name: 'Main',
+    title: 'Software Weekly Users',
+    description: 'This chart shows how many people are using each software each week.',
   },
-  editTimeUsers: {
-    label: "Edit Time Users",
-    color: "hsl(var(--chart-1))",
+  all: {
+    name: 'All',
+    title: 'Joelesque Empire Board',
+    description: 'Every number on the Joelesque Empire Board, over time.',
   },
-  homeworkCheckerUsers: {
-    label: "Homework Checker Users",
-    color: "hsl(var(--chart-2))",
+  custom: {
+    name: 'Custom',
+    title: 'Joelesque Empire Board',
+    description: 'Check the stats you want to see.',
   },
-  focusUsers: {
-    label: "Focus Users",
-    color: "hsl(var(--chart-3))",
+};
+type Group = keyof typeof GROUPS;
+
+// What is checked under Custom until you change it, and where the browser remembers
+// your changes
+const PICKED_BY_DEFAULT = ['editTimeUsers'];
+const PICKED_STORAGE_KEY = '/stats/timeline:custom';
+
+const TIME_RANGES = [
+  { value: 'All Time', label: 'All Time' },
+  { value: '365d', label: 'Last 12 months' },
+  { value: '90d', label: 'Last 3 months' },
+  { value: '30d', label: 'Last 30 days' },
+];
+
+
+export default function Component({ series, points, height=400 }: { series: Series[]; points: Point[]; height?: number }) {
+  const [group, setGroup] = React.useState<Group>('main');
+  const [picked, setPicked] = React.useState<string[]>(PICKED_BY_DEFAULT); // keys of the stats checked under Custom
+  const [timeRange, setTimeRange] = React.useState<string>('All Time');
+
+  const colors = Object.fromEntries(series.map(({ key }, i) => [key, COLORS[i % COLORS.length]]));
+  const shown = series.filter(s =>
+    group==='main' ? s.main
+    : group==='all' ? true
+    : picked.includes(s.key)
+  );
+
+  // Custom's checkmarks are remembered between visits
+  React.useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PICKED_STORAGE_KEY) ?? 'null');
+      if (Array.isArray(saved))
+        setPicked(saved);
+    } catch { /* nothing usable saved */ }
+  }, []);
+
+  function pick(keys: string[]) {
+    setPicked(keys);
+    try { localStorage.setItem(PICKED_STORAGE_KEY, JSON.stringify(keys)); } catch { /* e.g. private browsing */ }
   }
-} satisfies ChartConfig;
 
+  // The days in the time range on which a shown stat has a value, so the chart starts
+  // where its lines do
+  const since = timeRange==='All Time' ? 0 : Date.now()-Number(timeRange.slice(0, -1))*DAY_MS;
+  const data = points.filter(point => point.t>=since && shown.some(s => point[s.key]!=null));
+  const { ticks, format } = xTicks(data[0]?.t ?? 0, data.at(-1)?.t ?? 0);
 
+  const chartConfig: ChartConfig = Object.fromEntries(series.map(s => [s.key, { label: s.label, color: colors[s.key] }]));
 
-export default function Component({ data: chartData, height=400 }: { data: Data[]; height?: number }) {
-  const [timeRange, setTimeRange] = React.useState<string>("All Time");
-
-  // console.log('Data', chartData);
-  
-  const filteredData = chartData.filter((item: any) => {
-    if (timeRange==='All Time') return true;
-
-    if (timeRange.at(-1)==='d') {
-      let daysToSubtract=Number(timeRange.slice(0, -1))
-      let d=new Date();
-      let startDate=new Date(d);
-      startDate.setDate(d.getDate()-daysToSubtract);
-      // console.log({startDate, itemDate: item.date})
-      return new Date(item.date)>=startDate;
-    } else {
-      return true;
-    }
-  })
-
-  // console.log({chartData, filteredData});
-  
   return (
     <Card className="no-animation" style={{
       height: height+200
     }}>
       <CardHeader className="flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row">
         <div className="grid flex-1 gap-1 text-center sm:text-left">
-          <CardTitle>Software Weekly Users</CardTitle>
+          <CardTitle>{GROUPS[group].title}</CardTitle>
           <CardDescription>
-            This chart shows how many people are using each software each week.
+            {GROUPS[group].description}
           </CardDescription>
         </div>
+
+        {/* Main | All | Custom */}
+        <div role="group" aria-label="Which stats to show" className="flex rounded-lg border p-0.5 text-sm">
+          {(Object.keys(GROUPS) as Group[]).map(g => (
+            <button
+              key={g}
+              aria-pressed={group===g}
+              onClick={() => setGroup(g)}
+              className={`unstyled rounded-md px-3 py-1 ${group===g ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              {GROUPS[g].name}
+            </button>
+          ))}
+        </div>
+
         <Select value={timeRange} onValueChange={setTimeRange}>
           <SelectTrigger
-            className="unstyled w-[160px] rounded-lg sm:ml-auto"
-            aria-label="Select a value"
+            className="unstyled w-[160px] rounded-lg"
+            aria-label="Time range"
           >
             <SelectValue placeholder="All Time" />
           </SelectTrigger>
           <SelectContent className="rounded-xl">
-            <SelectItem value="All Time" className="rounded-lg">
-              All Time
-            </SelectItem>
-            <SelectItem value="365d" className="rounded-lg">
-              Last 12 months
-            </SelectItem>
-            <SelectItem value="90d" className="rounded-lg">
-              Last 3 months
-            </SelectItem>
-            <SelectItem value="30d" className="rounded-lg">
-              Last 30 days
-            </SelectItem>
+            {TIME_RANGES.map(({ value, label }) => (
+              <SelectItem key={value} value={value} className="rounded-lg">
+                {label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </CardHeader>
-      
+
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         <ChartContainer
           config={chartConfig}
@@ -113,134 +148,129 @@ export default function Component({ data: chartData, height=400 }: { data: Data[
             height
           }}
         >
-          <LineChart data={filteredData}>
-            <defs>
-              <linearGradient id="fillEditTimeUsers" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-editTimeUsers)"
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-editTimeUsers)"
-                  stopOpacity={0.1}
-                />
-              </linearGradient>
-              <linearGradient id="fillHomeworkCheckerUsers" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-homeworkCheckerUsers)"
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-homeworkCheckerUsers)"
-                  stopOpacity={0.1}
-                />
-              </linearGradient>
-              <linearGradient id="fillFocusUsers" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-fillFocusUsers)"
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-fillFocusUsers)"
-                  stopOpacity={0.1}
-                />
-              </linearGradient>
-            </defs>
+          <LineChart data={data}>
             <CartesianGrid vertical={false} />
-            <YAxis />
+            <YAxis tickFormatter={(value: number) => value.toLocaleString()} />
             <XAxis
-              dataKey="date"
+              dataKey="t"
+              type="number"
+              scale="time"
+              domain={['dataMin', 'dataMax']}
+              ticks={ticks}
+              tickFormatter={format}
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              // minTickGap={30}
-              ticks={chartData.filter((_: Data)=>{
-                  return true;
-                  // return d.date.getDate()===1; //get first date of every month
-              }).map(_=>new Date().toISOString())}
-              // }).map(d=>d.date.toISOString())}
-              tickFormatter={(value) => {
-                const d=new Date(value);
-                return d.toLocaleDateString('en-US', {
-                  month: 'numeric',
-                  day: 'numeric'
-                });
-                // switch (d.getMonth()) {
-                //   case 0: return d.getFullYear();
-                //   case 1: return 'Feb';
-                //   case 2: return 'Mar';
-                //   case 3: return 'Apr';
-                //   case 4: return 'May';
-                //   case 5: return 'Jun';
-                //   case 6: return 'Jul';
-                //   case 7: return 'Aug';
-                //   case 8: return 'Sep';
-                //   case 9: return 'Oct';
-                //   case 10: return 'Nov';
-                //   case 11: return 'Dec';
-                // }
-                // const date = new Date(value)
-                // return date.toLocaleDateString("en-US", {
-                //   month: "short",
-                //   day: "numeric",
-                // })
-              }}
             />
             <ChartTooltip
-              cursor={false}
               content={
                 <ChartTooltipContent
-                  labelKey="date"
-                  labelFormatter={(value, payload) => {
-                    // Done by Cursor AI
-                    const date=payload[0].payload.date;
-                    if (!date) return value;
-                    return date.toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: 'numeric'
-                    });
-                    // return jdate(new Date(date));
-                    // return new Date(date).toLocaleDateString("en-US", {
-                    //   month: "short",
-                    //   day: "numeric",
-                    // })
-                  }}
+                  labelFormatter={(_, payload) => new Date(payload[0].payload.t).toLocaleDateString('en-US', {
+                    timeZone: 'UTC',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
                   indicator="dot"
+                  // Users of different software add up. Searches and visitors don't.
+                  footer={group==='main' && shown.length>1 ? payload => (
+                    <div className="flex justify-between" style={{
+                      marginLeft: 18,
+                      borderTop: '2px solid #ccc',
+                      paddingTop: 3,
+                    }}>
+                      <span className="text-muted-foreground">Total:</span>
+                      <span className="font-mono font-medium tabular-nums text-foreground">
+                        {payload.reduce((sum, item) => sum+(Number(item.value) || 0), 0).toLocaleString()}
+                      </span>
+                    </div>
+                  ) : undefined}
                 />
               }
             />
-            <Line
-              dataKey="editTimeUsers"
-              type="monotone"
-              stroke="var(--color-homeworkCheckerUsers)"
-              strokeWidth={2}
-              dot={false}
-            />
-            <Line
-              dataKey="homeworkCheckerUsers"
-              type="monotone"
-              stroke="var(--color-editTimeUsers)"
-              strokeWidth={2}
-              dot={false}
-            />
-            <Line
-              dataKey="focusUsers"
-              type="monotone"
-              stroke="var(--color-focusUsers)"
-              strokeWidth={2}
-              dot={false}
-            />
-            <ChartLegend content={<ChartLegendContent />} />
+            {shown.map(s => (
+              <Line
+                key={s.key}
+                dataKey={s.key}
+                type="monotone"
+                stroke={colors[s.key]}
+                strokeWidth={2}
+                dot={false}
+                connectNulls
+                isAnimationActive={false}
+              />
+            ))}
           </LineChart>
         </ChartContainer>
+
+        {/* The legend. Under Custom it lists every stat with a checkbox. */}
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-3 text-xs">
+          {group==='custom' ? series.map(s => {
+            const checked = picked.includes(s.key);
+            return (
+              <button
+                key={s.key}
+                role="checkbox"
+                aria-checked={checked}
+                onClick={() => pick(checked ? picked.filter(k => k!==s.key) : [...picked, s.key])}
+                className={`unstyled flex items-center gap-1.5 rounded-md py-1 ${checked ? '' : 'text-muted-foreground'}`}
+              >
+                <span
+                  className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border-[1.5px]"
+                  style={{
+                    borderColor: colors[s.key],
+                    backgroundColor: checked ? colors[s.key] : 'transparent',
+                  }}
+                >
+                  {checked && (
+                    <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M2.5 6.5l2.5 2.5 4.5-5.5" />
+                    </svg>
+                  )}
+                </span>
+                {s.label}
+              </button>
+            );
+          }) : shown.map(s => (
+            <div key={s.key} className="flex items-center gap-1.5 py-1">
+              <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ backgroundColor: colors[s.key] }} />
+              {s.label}
+            </div>
+          ))}
+        </div>
       </CardContent>
     </Card>
   )
+}
+
+
+// Where the date axis gets its labels: at the start of every year, every month or every
+// week, whichever suits how much time the chart covers
+function xTicks(from: number, to: number): { ticks: number[]; format: (t: number) => string } {
+  const span = to-from;
+  const first = new Date(from);
+  const date = (options: Intl.DateTimeFormatOptions) => (t: number) => new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+  const ticks: number[] = [];
+
+  if (!to) // nothing to show
+    return { ticks, format: String };
+
+  if (span>550*DAY_MS) {
+    for (let year=first.getUTCFullYear(); Date.UTC(year, 0)<=to; year++)
+      ticks.push(Date.UTC(year, 0));
+    return { ticks: ticks.filter(t => t>=from), format: date({ year: 'numeric' }) };
+  }
+
+  if (span>60*DAY_MS) {
+    for (let month=first.getUTCMonth(); Date.UTC(first.getUTCFullYear(), month)<=to; month++)
+      ticks.push(Date.UTC(first.getUTCFullYear(), month));
+    return {
+      ticks: ticks.filter(t => t>=from),
+      format: t => new Date(t).getUTCMonth()===0 ? date({ month: 'short', year: 'numeric' })(t) : date({ month: 'short' })(t),
+    };
+  }
+
+  for (let t=from; t<=to; t+=7*DAY_MS)
+    ticks.push(t);
+  return { ticks, format: date({ month: 'numeric', day: 'numeric' }) };
 }

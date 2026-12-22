@@ -12,12 +12,12 @@
 //
 // To add a stat: add it here. If the Stats table has a column with the same name it is saved
 // every day and its 7-day change works automatically. To show it on the board, add a row in
-// src/app/api/live-stats/board/route.ts.
+// src/data/stats/board.ts.
 
 import { Prisma } from '@prisma/client';
 import prisma from '@/data/prisma/client';
 import getAppStoreDownloads, { BUSEROO, EDIT_TIME } from './appStore';
-import getPlausibleVisitors from './plausible';
+import getPlausibleVisitors, { getPlausibleVisitorHistory } from './plausible';
 
 const FETCH_TIMEOUT_MS = 8_000;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -27,6 +27,9 @@ type Source = {
     now?: () => Promise<number>;
     // Value 7 days ago. Only needed for stats without a column in the Stats table.
     weekAgo?: () => Promise<number>;
+    // Value at the end of every past day. Only needed for stats without a column in the
+    // Stats table, so /stats/timeline can chart them too.
+    history?: () => Promise<{ date: Date; value: number }[]>;
 };
 
 export const SOURCES = {
@@ -98,5 +101,6 @@ function plausible(siteId: string): Source {
     return {
         now: () => getPlausibleVisitors(siteId, new Date()),
         weekAgo: () => getPlausibleVisitors(siteId, new Date(Date.now() - WEEK_MS)),
+        history: () => getPlausibleVisitorHistory(siteId),
     };
 }

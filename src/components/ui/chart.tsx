@@ -112,6 +112,8 @@ const ChartTooltipContent = React.forwardRef<
       indicator?: "line" | "dot" | "dashed"
       nameKey?: string
       labelKey?: string
+      // Rendered under the list of values, e.g. a total
+      footer?: (payload: NonNullable<React.ComponentProps<typeof RechartsPrimitive.Tooltip>["payload"]>) => React.ReactNode
     }
 >(
   (
@@ -129,6 +131,7 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
+      footer,
     },
     ref
   ) => {
@@ -229,7 +232,7 @@ const ChartTooltipContent = React.forwardRef<
                     )}
                     <div
                       className={cn(
-                        "flex flex-1 justify-between leading-none",
+                        "flex flex-1 justify-between gap-3 leading-none",
                         nestLabel ? "items-end" : "items-center"
                       )}
                     >
@@ -251,17 +254,7 @@ const ChartTooltipContent = React.forwardRef<
             )
           })}
         </div>
-        <div className="flex justify-between" style={{
-          marginLeft: 18,
-          borderTop: '2px solid #ccc',
-          paddingTop: 3,
-        }}>
-          <span className="text-muted-foreground">Total:</span>
-          <span className="font-mono font-medium tabular-nums text-foreground">{
-            (payload[0].payload.editTimeUsers+payload[0].payload.homeworkCheckerUsers+payload[0].payload.focusUsers)
-              .toLocaleString()
-          }</span>
-        </div>
+        {footer?.(payload)}
       </div>
     )
   }
