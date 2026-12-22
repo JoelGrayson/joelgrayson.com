@@ -1,11 +1,13 @@
-# Planning
-[Sitemap](https://docs.google.com/document/d/1Ltw1L5mq5JpH9X2KIqvuD8B4zHJddkrYRoNE4o0KQFs/edit?tab=t.0#heading=h.807vu534hu66)
+# joelgrayson.com
 
+This is the repo describing the Next.js code for joelgrayson.com
 
-A crontab is kept in vercel.json
+### Timeline
+* In 2019, this website was originally created using Wix
+* In 2020, it moved to the joelgrayson.com domain
+* In 2021, it was rebuilt/coded in Node.js/Express.js/EJS
+* In 2021, it was then rebuilt in React.js
+* In 2022, it moved to Next.js, which is the current repo
 
-
-# Development
-## Site map creation
-Find `https://joelgrayson.com/_next/image\?url=%2F(.*?)&amp;.*<` and replace with `https://joelgrayson.com/$1<`
+There is also a separate repo for notes.joelgrayson.com here: https://github.com/JoelGrayson/notes.joelgrayson.com
 
