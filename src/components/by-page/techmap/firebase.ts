@@ -1,18 +1,18 @@
-import { FirebaseOptions, initializeApp } from "firebase/app"
-import { getAnalytics } from 'firebase/analytics';
-// https://firebase.google.com/docs/web/setup#available-libraries
- 
+import { getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+
 const firebaseConfig: FirebaseOptions={
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
     authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
     messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-    measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID //for Firebase JS SDK v7.20.0 and later, measurementId is optional
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
 };
 
-// Initialize Firebase
-const app=initializeApp(firebaseConfig);
-const analytics=getAnalytics(app);
-
+/** Only call this in the browser (effects and event handlers), not while rendering on the server */
+export function getFirebase() {
+    const app=getApps()[0] ?? initializeApp(firebaseConfig);
+    return { auth: getAuth(app), db: getFirestore(app) };
+}

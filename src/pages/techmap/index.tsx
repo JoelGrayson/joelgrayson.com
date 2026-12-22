@@ -1,28 +1,32 @@
-import SafariDownloadAppPopup from "@/components/global/SafariDownloadAppPopup";
-import Page from "@/components/page/DefaultPage";
-import Link from "next/link";
-import { APIProvider, Map } from '@vis.gl/react-google-maps';
-import { useEffect } from "react";
+import type { GetStaticProps } from 'next';
+import SafariDownloadAppPopup from '@/components/global/SafariDownloadAppPopup';
+import BlankPage from '@/components/page/BlankPage';
+import Header from '@/components/page/headers/DefaultHeader';
+import { fetchCompanies, type Company } from '@/components/by-page/techmap/companies';
+import TechMapApp from '@/components/by-page/techmap/TechMapApp';
 
-// TODO: create a minimal header for settings and hide footer
-
-export default function TechMap() {
-    // return <Page noPadding>
-    return <Page>
-        <SafariDownloadAppPopup url="https://apps.apple.com/us/app/techmap/id6748248815?pt=126612879&ct=web" />
-        
-        <h1 className="text-4xl text-center pt-4">TechMap</h1>
-
-        <p className="text-center pt-3">Web version coming soon. App available at <Link href='https://apps.apple.com/us/app/techmap/id6748248815?pt=126612879&ct=web'>apps.apple.com/us/app/techmap/id6748248815</Link></p>
-
-        {/* <APIProvider apiKey={process.env.NEXT_PUBLIC_TECHMAP_API_KEY as string}>
-            <Map
-                style={{width: '100vw', height: '100vh'}}
-                defaultCenter={{lat: 22.54992, lng: 0}}
-                defaultZoom={3}
-                gestureHandling={'greedy'}
-                disableDefaultUI={true}
-            />
-        </APIProvider> */}
-    </Page>;
+export default function TechMapPage({ companies }: { companies: Company[] }) {
+    return <>
+        <Header pathname='/techmap' />
+        <BlankPage noPadding seo={{
+            title: 'TechMap',
+            description: 'A map of notable tech companies in the Bay Area, NYC, and Seattle. Check off the ones you visit.',
+            og: { image: '/image/software/techmap/logo.png' }
+        }}>
+            <SafariDownloadAppPopup url='https://apps.apple.com/us/app/techmap/id6748248815?pt=126612879&ct=web' />
+            <TechMapApp companies={companies} />
+        </BlankPage>
+    </>;
 }
+
+export const getStaticProps: GetStaticProps<{ companies: Company[] }>=async ()=>{
+    try {
+        return { props: { companies: await fetchCompanies() }, revalidate: 60*60 };
+    } catch (error) {
+        // While the site is running, throwing keeps showing the last page that worked.
+        // While building there isn't one, and TechMap shouldn't stop the whole site from deploying, so retry soon after.
+        if (process.env.NEXT_PHASE!=='phase-production-build') throw error;
+        console.error(error);
+        return { props: { companies: [] }, revalidate: 60 };
+    }
+};

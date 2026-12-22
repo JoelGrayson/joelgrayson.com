@@ -7,6 +7,16 @@ export default function ImageSizer() {
 
         <p>Image Sizer is a Google Docs add-on for setting images to an exact size. Select one or more images, then type a width or height in pixels, inches, or centimeters, pick a quick size, fit the image to the page width, or restore its original size. Proportions are kept unless you unlock them.</p>
 
+        <div className='my-6 mx-auto w-full max-w-[720px] aspect-video'>
+            <iframe
+                className='w-full h-full rounded-lg'
+                src='https://www.youtube.com/embed/VXW8K-l6IOY'
+                title='Image Sizer demo video'
+                allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+                allowFullScreen
+            />
+        </div>
+
         <h3>How to use</h3>
         <ol className='list-decimal ml-8'>
             <li>In a Google Doc, open <b>Extensions &gt; Image Sizer &gt; Show sidebar</b>.</li>
