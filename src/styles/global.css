@@ -114,11 +114,11 @@ details>summary {
 a {
     cursor: pointer;
 }
-a:not(.unstyled):not(.button), .link {
+a:not(.unstyled):not(.button):not(:has(:where(button))), .link {
     color: #0000e1;
 }
-a:not(.unstyled):not(.button):hover,
-a:not(.unstyled):not(.button):hover *,
+a:not(.unstyled):not(.button):not(:has(:where(button))):hover,
+a:not(.unstyled):not(.button):not(:has(:where(button))):hover *,
 .gradient-text,
 .gradient-text-on-hover:hover,
 .link:hover {
@@ -425,12 +425,12 @@ Needs to be at the bottom because @media does not increase the CSS specificity a
         color: var(--dark-text);
     }
 
-    a:not(.unstyled):not(.button), .link {
+    a:not(.unstyled):not(.button):not(:has(:where(button))), .link {
         color: #bdbcff;
         text-decoration: underline;
     }
-    a:not(.unstyled):not(.button):hover,
-    a:not(.unstyled):not(.button):hover *,
+    a:not(.unstyled):not(.button):not(:has(:where(button))):hover,
+    a:not(.unstyled):not(.button):not(:has(:where(button))):hover *,
     .gradient-text,
     .gradient-text-on-hover:hover,
     .link:hover {

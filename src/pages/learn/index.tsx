@@ -1,6 +1,7 @@
 import Yt from "@/components/global/Yt";
 import Page from "@/components/page/DefaultPage";
 import Link from "next/link";
+import Button from "@jcomponents/button";
 
 export default function Learn() {
     return <Page bottomPadding pathname='/learn' seo={{
@@ -55,6 +56,7 @@ export default function Learn() {
             <li><Link href='https://notes.joelgrayson.com/e&m'>Electricity & Magnetism (Physics 43)</Link></li>
             <li><Link href='https://notes.joelgrayson.com/ode'>ODEs (CME 102)</Link></li>
         </ul>
+        <Link href='https://notes.joelgrayson.com'><Button>See more on notes.joelgrayson.com</Button></Link>
     </Page>;
 }
 
