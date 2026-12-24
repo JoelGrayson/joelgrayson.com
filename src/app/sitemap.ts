@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ['/learn', 1],
             ['/learn/pi', .7],
             ['/learn/physics', .5],
+            ['/learn/gaits', .5],
             ['/learn/tips', .4],
             ['/learn/docker', .4],
             ['/learn/daylight-saving-time', .4],

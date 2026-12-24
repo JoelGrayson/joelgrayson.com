@@ -88,6 +88,7 @@ export const temporary: redirects={ //302
 
     // / -> /index.html (next.js does not automatically serve index.html from the public folder)
     '/learn/physics/index.html': '/learn/physics',
+    '/learn/gaits/index.html': '/learn/gaits',
     '/chess/index.html': '/chess',
     '/fisher/index.html': ['/mr-fisher', '/mr. fisher', '/mister-fisher', '/paul-fisher', '/mrfisher', '/misterfisher', '/fisher'],
     '/page/terms-and-conditions.html': ['/terms-and-conditions', '/terms-and-conditions/index.html'],

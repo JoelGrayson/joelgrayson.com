@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gaits</title>
+<link rel="icon" href="/image/favicon.ico">
+<meta name="description" content="An animated look at four-legged gaits: walk, amble, pace, trot, canter, gallop and bound. Pick a gait and watch a horse or dog move, with a diagram showing when each foot is on the ground.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#17131f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17131f;color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}
+p{margin:8px 0 0;max-width:68ch}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc(50vw - 600px))}
+.hero{background:#ffcf2e;color:#17131f;padding-block:22px 0}
+.night{background:#17131f;color:#fff;padding-block:18px 28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:700 17px Barlow,sans-serif;min-height:44px;padding:0 16px;border:2px solid #17131f;background:none;color:#17131f;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#17131f;color:#ffcf2e}
+:focus-visible{outline:3px solid #1746d1;outline-offset:2px}.night :focus-visible{outline-color:#ffcf2e}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end}
+svg{display:block;width:100%;height:auto}
+#rule{font-size:20px;font-weight:500;min-height:3em;max-width:60ch}
+.hero{overflow:hidden}#side{overflow:visible}
+.kinds{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;font-weight:500}
+.track{position:relative;height:26px;margin:4px 0;background:#342e42;border-radius:3px;overflow:hidden}
+.track i{position:absolute;inset-block:0;border-radius:3px}
+.track b{position:absolute;inset-block:0;width:3px;margin-left:-1px;background:#ffcf2e}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#ffcf2e;cursor:pointer}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:8px}
+.night button{border-color:#ffcf2e;color:#17131f;background:#ffcf2e;min-width:92px}
+.ctl label{display:block;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.stats strong{display:block;font:800 30px/1.1 "Barlow Condensed",sans-serif;color:#ffcf2e}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}#top{max-width:270px;margin:auto}.ctl{grid-template-columns:minmax(0,1fr)}.ctl{gap:6px}.stats strong{font-size:25px}.stats{font-size:15px;gap:10px}.row{grid-template-columns:82px minmax(0,1fr)}}
+</style></head><body>
+<header class="band hero">
+<h1>A gait is the order and timing of the feet</h1>
+<div class="chips" id="gaits" role="group" aria-label="Gait"></div>
+<p id="rule"></p>
+<div class="kinds" id="kinds" role="group" aria-label="Animal"></div>
+<div class="stage"><svg id="side" viewBox="60 20 510 360" role="img" aria-label="Side view of the animal moving to the right"></svg>
+<svg id="top" viewBox="0 0 270 300" role="img" aria-label="View from above, showing which feet are on the ground"></svg></div>
+</header>
+<section class="band night" aria-label="Gait diagram">
+<div id="rows"></div>
+<div class="row"><label for="scrub">Drag to step</label><input type="range" id="scrub" min="0" max="999" value="0"></div>
+<div class="ctl"><button id="play">Pause</button>
+<label for="speed">Playback speed<input type="range" id="speed" min="10" max="150" value="60"></label>
+<label for="duty"><span id="dl"></span><input type="range" id="duty" min="20" max="85"></label></div>
+<div class="stats"><div><strong id="s1"></strong>feet on the ground right now</div><div><strong id="s2"></strong>feet down, fewest to most in one stride</div><div><strong id="s3"></strong>of the stride with all four in the air</div></div>
+</section>
+<script>{
+const $=i=>document.getElementById(i),mod=x=>((x%1)+1)%1;
+// td = landing time of each foot as a fraction of the stride; d = duty factor; a = reach; T = seconds per stride
+const legs=['FR','FL','BR','BL'],nm={FR:'Front right',FL:'Front left',BR:'Back right',BL:'Back left'},col={FR:'R',BR:'R',FL:'L',BL:'L'};
+const G={
+walk:{n:'Walk',td:{BL:0,FL:.25,BR:.5,FR:.75},d:.65,a:.27,T:2,r:'Feet land one at a time, evenly spaced. At least two are always on the ground.'},
+amble:{n:'Amble',td:{BL:0,FL:.2,BR:.5,FR:.7},d:.45,a:.33,T:1.5,r:'The walking order, but quicker, with only one or two feet down at a time.'},
+pace:{n:'Pace',td:{BL:0,FL:0,BR:.5,FR:.5},d:.42,a:.36,T:1.3,r:'Both legs on the same side move together. Left side, then right side.'},
+trot:{n:'Trot',td:{BL:0,FR:0,BR:.5,FL:.5},d:.42,a:.36,T:1.3,r:'Diagonal legs move together. Front right with back left, then front left with back right.'},
+canter:{n:'Canter',td:{BR:0,BL:.3,FR:.3,FL:.55},d:.35,a:.4,T:1.3,r:'Three beats: one back foot, then a diagonal pair, then the last front foot, then a jump.'},
+gallop:{n:'Gallop (horse)',td:{BR:0,BL:.12,FR:.36,FL:.5},d:.25,a:.44,T:1.2,r:'Four quick beats: both back feet, then both front feet, then a jump with the legs tucked under.'},
+rotary:{n:'Gallop (cheetah)',td:{BR:0,BL:.12,FL:.36,FR:.5},d:.25,a:.44,T:1.1,r:'Like the horse’s gallop, but the front feet swap order, so the landings go around in a circle.'},
+bound:{n:'Bound',td:{BR:0,BL:0,FR:.5,FL:.5},d:.35,a:.4,T:1.2,r:'Both back feet push off together, then both front feet land together.'}};
+const A={
+horse:{n:'Horse',h:[205,186],s:[398,190],l1:88,l2:90,w:[24,11,7],kf:1,body:'<path d="M176,140C142,142 122,186 134,258C152,240 160,204 188,170Z" fill="#57341c"/><path d="M168,178C160,140 190,118 230,122C270,130 320,132 352,122C372,114 388,88 408,58C414,46 424,38 436,36L440,22L449,37C464,46 486,74 498,92C504,103 498,115 486,114C472,112 462,104 446,100C438,116 434,140 432,166C430,196 412,216 388,220C340,232 290,228 258,216C236,226 200,222 180,210C170,202 170,190 168,178Z" fill="#8a4b22"/><path d="M172,196C190,214 236,214 262,204C300,214 350,216 388,206C412,198 426,180 432,160C432,196 412,216 388,220C340,232 290,228 258,216C236,226 200,222 180,210Z" fill="#6e3917"/><path d="M340,127C366,110 380,76 410,44L436,34L426,50C404,66 398,104 366,128Z" fill="#57341c"/><circle cx="452" cy="60" r="4" fill="#17131f"/><path d="M486,96l6,3" stroke="#17131f" stroke-width="3" stroke-linecap="round"/>',c:'#8a4b22',f:'#5c3216'},
+dog:{n:'Dog',h:[220,222],s:[385,224],l1:70,l2:70,w:[21,10,8],kf:0,body:'<path d="M196,206C166,194 146,162 146,126C166,150 190,176 220,188Z" fill="#a9b0bd"/><path d="M190,215C188,190 205,178 235,180C285,186 330,184 362,170C380,160 392,142 402,126C408,112 424,104 440,106C456,108 464,118 480,122C494,126 500,133 496,141C490,151 466,154 450,154C436,158 428,176 424,200C422,234 404,256 380,256C350,254 310,232 270,234C240,248 200,246 190,215Z" fill="#dfe3ea"/><path d="M196,228C220,240 250,226 270,222C310,220 350,242 380,242C404,240 418,220 424,196C422,234 404,256 380,256C350,254 310,232 270,234C240,248 206,250 196,228Z" fill="#b8bfcc"/><path d="M406,112L402,82L426,104Z" fill="#7f8796"/><path d="M420,107L424,76L440,106Z" fill="#a9b0bd"/><circle cx="450" cy="121" r="4" fill="#17131f"/><circle cx="495" cy="132" r="6" fill="#17131f"/>',c:'#dfe3ea',f:'#8b93a3'}};
+let g='trot',k='horse',t=.1,D=G.trot.d,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,last=0,dist=0;
+const seg=(td,d,c)=>{const e=td+d;return (e<=1?[[td,d]]:[[td,1-td],[0,e-1]]).map(([l,w])=>`<i style="left:${l*100}%;width:${w*100}%;background:${c}"></i>`).join('')};
+const down=(l,p)=>mod(p-G[g].td[l])<D;
+const dc={L:'#5c8bff',R:'#ff4d63'};
+function setup(){const o=G[g];
+ $('rule').textContent=o.r;$('duty').value=Math.round(D*100);$('dl').textContent=`Duty factor: ${Math.round(D*100)}%`;
+ $('rows').innerHTML=legs.map(l=>`<div class="row"><span>${nm[l]}</span><div class="track">${seg(o.td[l],D,dc[col[l]])}<b></b></div></div>`).join('');
+ document.querySelectorAll('#gaits button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+ document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ let lo=4,hi=0,z=0;for(let i=0;i<1000;i++){const n=legs.filter(l=>down(l,(i+.5)/1000)).length;lo=Math.min(lo,n);hi=Math.max(hi,n);z+=!n}
+ $('s2').textContent=lo===hi?lo:`${lo} to ${hi}`;$('s3').textContent=Math.round(z/10)+'%';draw()}
+// Foot path: straight back along the ground in stance, an arc forward in swing
+const foot=(l,p,a,h)=>{const q=mod(p-G[g].td[l]);if(q<D)return[a*(1-2*q/D),0];const s=(q-D)/(1-D);return[-a*Math.cos(Math.PI*s),h*Math.sin(Math.PI*s)]};
+const taper=(x,y,r,X,Y,R,c)=>{const n=Math.atan2(Y-y,X-x)+Math.PI/2,u=Math.cos(n),v=Math.sin(n);return`<path d="M${x+u*r},${y+v*r}L${X+u*R},${Y+v*R}L${X-u*R},${Y-v*R}L${x-u*r},${y-v*r}Z" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${X}" cy="${Y}" r="${R}" fill="${c}"/>`};
+function leg(l,an,rot,a,far){const back=l[0]==='B',j=back?an.h:an.s,[hx,hy]=rot(j),[fx,up]=foot(l,t,a,a*.55),gy=far?342:352;
+ let x=j[0]+fx+(far?16:0),y=gy-7-up,X=hx+(far?16:0),Y=hy,dx=x-X,dy=y-Y,d=Math.hypot(dx,dy),m=an.l1+an.l2-1;
+ if(d>m){dx*=m/d;dy*=m/d;d=m;x=X+dx;y=Y+dy}
+ const c=Math.acos(Math.max(-1,Math.min(1,(an.l1**2+d*d-an.l2**2)/(2*an.l1*d)))),dir=(!back&&an.kf)?-1:1,b=Math.atan2(dy,dx)+dir*c,kx=X+an.l1*Math.cos(b),ky=Y+an.l1*Math.sin(b);
+ const cc=far?an.f:an.c,fc=col[l]==='L'?'#1746d1':'#d3132f',on=down(l,t);
+ return(on?`<ellipse cx="${x+3}" cy="${gy}" rx="24" ry="5" fill="${fc}"/>`:'')+taper(X,Y,an.w[0],kx,ky,an.w[1],cc)+taper(kx,ky,an.w[1],x,y-4,an.w[2],cc)+`<path d="M${x-9},${y+7}L${x-7},${y-7}L${x+7},${y-7}L${x+14},${y+7}Z" fill="${fc}"/>`}
+function draw(){const o=G[g],an=A[k],a=o.a*(an.l1+an.l2),asym=/canter|gallop|rotary|bound/.test(g),W=2*Math.PI;
+ const bob=asym?5*Math.cos(W*(t-(g==='bound'?.4:.86))):3*Math.cos(2*W*(t-.45)),pit=asym?-4*Math.cos(W*(t-(g==='bound'?.5:.4)))*Math.PI/180:0,cs=Math.cos(pit),sn=Math.sin(pit);
+ const rot=([x,y])=>[300+(x-300)*cs-(y-190)*sn,190+(x-300)*sn+(y-190)*cs-bob];
+ let gr='';const off=(dist*2*a/D)%80;for(let x=1040-off;x>-500;x-=80)gr+=`<path d="M${x},366h34" stroke="#ffcf2e" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+ $('side').innerHTML=`<clipPath id="cp"><rect x="-2000" y="300" width="${innerWidth>600?2570:4600}" height="100"/></clipPath><g clip-path="url(#cp)"><rect x="-2000" y="338" width="4600" height="60" fill="#17131f"/><rect x="-2000" y="338" width="4600" height="5" fill="#40384f"/>${gr}</g>`+leg('BL',an,rot,a,1)+leg('FL',an,rot,a,1)+`<g transform="translate(0,${-bob}) rotate(${pit*180/Math.PI},300,190)">${an.body}</g>`+leg('BR',an,rot,a,0)+leg('FR',an,rot,a,0);
+ // from above, forward is up
+ const P={FL:[70,92],FR:[200,92],BL:[70,222],BR:[200,222]},on=legs.filter(l=>down(l,t)),pos=l=>[P[l][0],P[l][1]-foot(l,t,22,0)[0]];
+ const ord=['FL','FR','BR','BL'].filter(l=>on.includes(l)).map(pos);
+ $('top').innerHTML=`<path d="M135,8l13,18h-26Z" fill="#17131f"/><text x="156" y="25" font-size="16" font-weight="500">forward</text><rect x="100" y="66" width="70" height="190" rx="35" fill="#e0ab00"/><ellipse cx="135" cy="58" rx="22" ry="28" fill="#e0ab00"/>`+(ord.length>1?`<polygon points="${ord.join(' ')}" fill="#17131f33" stroke="#17131f" stroke-width="7" stroke-linejoin="round"/>`:'')+legs.map(l=>{const[x,y]=pos(l),c=col[l]==='L'?'#1746d1':'#d3132f',d=on.includes(l);return`<circle cx="${x}" cy="${y}" r="${d?21:14}" fill="${d?c:'#ffcf2e'}" stroke="${c}" stroke-width="4"/>`}).join('')+`<text x="135" y="288" text-anchor="middle" font-size="16" font-weight="500">Filled feet are on the ground</text>`;
+ document.querySelectorAll('.track b').forEach(b=>b.style.left=t*100+'%');$('s1').textContent=on.length}
+function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(run){const s=dt/G[g].T*$('speed').value/100;t=mod(t+s);dist+=s;$('scrub').value=t*999;draw()}requestAnimationFrame(tick)}
+const pick=x=>{g=x;D=G[x].d;setup()},setRun=v=>{run=v;$('play').textContent=v?'Pause':'Play'};
+$('gaits').innerHTML=Object.keys(G).map(x=>`<button data-g="${x}">${G[x].n}</button>`).join('');
+$('kinds').innerHTML=Object.keys(A).map(x=>`<button data-k="${x}">${A[x].n}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g)pick(b.dataset.g);else if(b.dataset.k){k=b.dataset.k;setup()}else if(b.id==='play')setRun(!run);});
+$('scrub').addEventListener('input',e=>{setRun(false);const n=e.target.value/1000;dist+=n-t;t=n;draw()});
+$('duty').addEventListener('input',e=>{D=e.target.value/100;setup()});
+setRun(run);setup();requestAnimationFrame(tick);
+}</script></body></html>
