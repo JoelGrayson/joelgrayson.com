@@ -32,6 +32,7 @@ export const temporary: redirects={ //302
     '/memes': '/meme',
     'https://morsebench.com': ['/morse', '/morse-code', '/morsecode'],
     '/simplehealth': ['/simple-health', '/simple_health'],
+    '/pushpal': '/software/pushpal',
     '/maths': '/math',
     '/art': ['/projects/art', '/arts', '/artwork'],
     '/sites': '/websites',
