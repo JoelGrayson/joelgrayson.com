@@ -1,6 +1,7 @@
 import { resend } from "./resend";
 import emailClient from '@sendgrid/mail';
 import textJoel from "./textJoel";
+import isObviousSpam from "./isObviousSpam";
 
 emailClient.setApiKey(process.env.SENDGRID_API_KEY as string);
 
@@ -42,8 +43,9 @@ export default async function notifyJoel(args: { //notify Joel of contact form s
         );
     }
     if (args.text) {
-        promises.push(
-            textJoel(prefix + args.text)
+        const text = args.text;
+        promises.push( // only the text is skipped for obvious spam; the email above is always sent
+            isObviousSpam(text).then(spam => spam ? console.log('Obvious spam, not texting Joel') : textJoel(prefix + text))
         );
     }
 

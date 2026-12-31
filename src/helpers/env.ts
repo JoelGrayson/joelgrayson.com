@@ -15,6 +15,10 @@ const envSchema = z.object({
     // Plausible Stats API (Settings → API Keys on plausible.io). Optional —
     // missing key just makes the Plausible-backed stat fetchers return 0.
     PLAUSIBLE_API_KEY: z.string().optional(),
+
+    // Claude API key (platform.claude.com), used to skip texting Joel about obvious spam.
+    // Optional — without it every notification is texted, as before.
+    ANTHROPIC_API_KEY: z.string().optional(),
 });
 
 const env = envSchema.parse(process.env);
