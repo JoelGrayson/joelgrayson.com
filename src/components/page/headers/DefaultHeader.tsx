@@ -9,6 +9,8 @@ import JThreeDots from './parts/JThreeDots';
 import HeaderSubGroupItem from './parts/HeaderSubGroupItem';
 import { LeafIcon } from '@/components/icons';
 
+const homeBlogMobileWidth='m:w-16 m:text-center'; // Home and Blog are stacked on mobile, so they share a width
+
 export default function DefaultHeader({ pathname='' }: { pathname?: string }) {
     return <header className={`
         ${/* Classname order: gradient, border, other */''}
@@ -19,10 +21,12 @@ export default function DefaultHeader({ pathname='' }: { pathname?: string }) {
         m:pb-0
     `}>
         <nav className='j_max-w mx-auto'>
-            <ul className='unstyled flex w-full j_container m:p-0 m:grid grid-cols-3 grid-rows-2'>
-                <li className='m:order-3 m:relative m:bottom-[.3rem] m:right-1'><JThreeDots /></li>
+            {/* Mobile: 3 columns. The middle one is as wide as the wider of Projects/Software so both buttons share a width; the side columns split the rest equally. */}
+            <ul className='unstyled flex w-full j_container m:p-0 m:grid m:grid-cols-[1fr_auto_1fr] m:grid-rows-2'>
+                {/* m:right-[4.5px] puts the circle's center (not the link box's) over the center of Contact */}
+                <li className='m:order-3 m:flex m:justify-center m:relative m:bottom-[.3rem] m:right-[4.5px]'><JThreeDots /></li>
                 
-                <HeaderItem pathname={pathname} link='/' className='m:order-1'>Home</HeaderItem>
+                <HeaderItem pathname={pathname} link='/' className='m:order-1' linkClassName={homeBlogMobileWidth}>Home</HeaderItem>
 
                 <HeaderGroup pathname={pathname} title='Projects' link='/portfolio' className='m:order-2' pixelOffset={0}>
                     <HeaderGroupItem pathname={pathname} link='/combating-climate-change'>
@@ -75,7 +79,7 @@ export default function DefaultHeader({ pathname='' }: { pathname?: string }) {
                     </HeaderSubGroup>
                 </HeaderGroup>
 
-                <HeaderItem pathname={pathname} link='/blog' className='m:order-4'>Blog</HeaderItem>
+                <HeaderItem pathname={pathname} link='/blog' className='m:order-4' linkClassName={homeBlogMobileWidth}>Blog</HeaderItem>
                 <HeaderItem pathname={pathname} link={`/contact?referrer=${pathname}`} className='m:order-6'>Contact</HeaderItem>
             </ul>
         </nav>

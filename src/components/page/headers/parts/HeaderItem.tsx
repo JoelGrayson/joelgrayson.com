@@ -2,14 +2,14 @@ import { ReactNode } from 'react';
 import Link from 'next/link';
 import compareLinks from './compareLinks';
 
-export default function HeaderItem({ pathname, link /*a href's link*/, children, className }: { pathname?: string; link: string, children: ReactNode; className?: any }) { //highlighted if is current page
+export default function HeaderItem({ pathname, link /*a href's link*/, children, className, linkClassName }: { pathname?: string; link: string, children: ReactNode; className?: any; linkClassName?: string }) { //highlighted if is current page
     const isCurrentPage=compareLinks({ link, pathname }); //always yellow
     
     return <li className={`m:flex m:justify-center ${className || ''}`}>
             {/* Active is when mouseDown on button */}
             <Link
                 href={link}
-                className='
+                className={`
                     cursor-pointer mx-[9px] px-7 py-[0.6rem]
                     text-black font-[15px] bg-white rounded-[13px] select-none
                     border-solid border-[#11111130] border-[0.2px]
@@ -18,7 +18,8 @@ export default function HeaderItem({ pathname, link /*a href's link*/, children,
                     h-fit block
                     unstyled
                     semibold
-                '
+                    ${linkClassName || ''}
+                `}
                 style={{
                     backgroundColor: isCurrentPage ? '#ffe273' : undefined,
                 }}

@@ -19,6 +19,7 @@ export default function HeaderGroup({ pathname, title, children, link, className
                 border-solid border-[#11111130] border-[0.2px] hover:bg-[#ffe062] active:bg-[#ffd13c]
                 ${compareLinks({ link, pathname }) ? 'bg-[#ffe273]' : ''}
                 mobile:px-[.5rem] mobile:py-[.3rem]
+                mobile:justify-between ${/* arrow sits at the right edge, so stacked groups' arrows line up */''}
                 semibold
             `}
             tabIndex={0}
