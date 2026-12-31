@@ -3,11 +3,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const SCREENSHOTS = [
-    'The Begin screen',
-    'Up, with the count at 2',
-    'Down at the bottom of a push-up, with the count at 3',
-    'Back up, with the count at 3',
-    'The log of finished sets'
+    { file: 'on-the-floor', alt: 'Someone doing push-ups over a phone lying on the floor' },
+    { file: 'screenshot-1', alt: 'The Begin screen' },
+    { file: 'screenshot-2', alt: 'Up, with the count at 2' },
+    { file: 'screenshot-3', alt: 'Down at the bottom of a push-up, with the count at 3' },
+    { file: 'screenshot-4', alt: 'Back up, with the count at 3' },
+    { file: 'screenshot-5', alt: 'The log of finished sets' }
 ] as const;
 
 export default function PushPal() {
@@ -24,16 +25,16 @@ export default function PushPal() {
             tap Begin, and do push-ups over it. The number goes up with every rep.
         </p>
 
-        <div className='mt-8 mb-10 flex gap-4 overflow-x-auto pb-4 px-2 snap-x snap-mandatory md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:snap-none'>
-            {SCREENSHOTS.map((alt, i) => (
-                <div key={alt} className='shrink-0 snap-center md:shrink'>
+        <div className='mt-8 mb-10 flex gap-4 overflow-x-auto pb-4 px-2 snap-x snap-mandatory md:grid md:grid-cols-3 lg:grid-cols-6 md:gap-4 md:overflow-visible md:snap-none'>
+            {SCREENSHOTS.map(({ file, alt }) => (
+                <div key={file} className='shrink-0 snap-center md:shrink'>
                     <Image
-                        src={`/image/pushpal/screenshot-${i + 1}.jpg`}
+                        src={`/image/pushpal/${file}.jpg`}
                         alt={alt}
                         width={1290}
                         height={2796}
                         className='rounded-2xl w-[240px] md:w-full h-auto shadow-md'
-                        sizes='(max-width: 768px) 240px, 20vw'
+                        sizes='(max-width: 768px) 240px, (max-width: 1024px) 33vw, 17vw'
                     />
                 </div>
             ))}
